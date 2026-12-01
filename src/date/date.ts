@@ -15,8 +15,23 @@ const withBoundaries = (date: Date, min: Date, max: Date) => {
   return date;
 };
 
+/**
+ * Parses `YYYY-MM-DD` as local midnight. `new Date('2000-06-15')` is UTC midnight, which is the
+ * previous day in time zones west of UTC once it is read with the local getters.
+ */
+const parseOnlyDate = (date: OnlyDateFormat | Date): Date => {
+  if (typeof date !== 'string') {
+    return new Date(date);
+  }
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!match) {
+    return new Date(date);
+  }
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+};
+
 const toUnits = (date: OnlyDateFormat | Date): OnlyDateUnits => {
-  let dateObj = new Date(date);
+  let dateObj = parseOnlyDate(date);
 
   return {
     year: dateObj.getFullYear(),
@@ -105,6 +120,7 @@ const isLastUnitPosition = (list: DateUnitType[], search: DateUnitType) => {
 export const DateUtils = {
   MONTH_COUNT: 12,
 
+  parseOnlyDate,
   toUnits,
   toDate,
   toOnlyDateFormat,
