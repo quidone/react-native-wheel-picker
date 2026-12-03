@@ -60,8 +60,8 @@ const DatePickerValueProvider = ({
     const getMinDefault = () => new Date(now.getFullYear() - 100, 0, 1);
 
     return {
-      max: maxDate ? new Date(maxDate) : getMaxDefault(),
-      min: minDate ? new Date(minDate) : getMinDefault(),
+      max: maxDate ? DateUtils.parseOnlyDate(maxDate) : getMaxDefault(),
+      min: minDate ? DateUtils.parseOnlyDate(minDate) : getMinDefault(),
     };
   }, [maxDate, minDate]);
 
@@ -81,7 +81,7 @@ const DatePickerValueProvider = ({
       nextUnits.date = daysInCurMonth;
     }
 
-    const curDateObj = new Date(date);
+    const curDateObj = DateUtils.parseOnlyDate(date);
     const dateObj = new Date(nextUnits.year, nextUnits.month, nextUnits.date);
     const normalizedDateObj = DateUtils.withBoundaries(dateObj, min, max);
 
@@ -102,7 +102,7 @@ const DatePickerValueProvider = ({
     () => ({
       pickerControl,
       value: DateUtils.toUnits(
-        DateUtils.withBoundaries(new Date(date), min, max),
+        DateUtils.withBoundaries(DateUtils.parseOnlyDate(date), min, max),
       ),
       max,
       min,
