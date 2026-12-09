@@ -51,8 +51,9 @@ const useValueEventsEffect = <ItemT>(
 
   const onStableValueChanged = useStableCallback(() => {
     const activeIndex = activeIndexRef.current;
-    if (activeIndex !== valueIndex) {
-      onValueChanged?.({index: activeIndex, item: data[activeIndex]!});
+    const item = data[activeIndex];
+    if (activeIndex !== valueIndex && item !== undefined) {
+      onValueChanged?.({index: activeIndex, item});
     }
   });
 
