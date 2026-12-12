@@ -175,6 +175,7 @@ const withScrollStartEndEvent = <PropsT extends ComponentProps>(
       });
       return () => {
         scrollOffset.removeListener(sub);
+        onScrollEnd.clear();
       };
     }, [maybeCallOnImplicitScrollStart, onScrollEnd, scrollOffset]);
 
