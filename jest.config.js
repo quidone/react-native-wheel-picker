@@ -1,6 +1,9 @@
 const path = require('path');
 const localPkgs = require('./local-namespace-config');
 
+// Run the tests in a time zone west of UTC, where date bugs show (CI runs in UTC).
+process.env.TZ = 'America/New_York';
+
 module.exports = {
   preset: '@react-native/jest-preset',
   modulePathIgnorePatterns: [
