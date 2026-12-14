@@ -125,4 +125,27 @@ describe('withScrollStartEndEvent', () => {
     flushTimers(200);
     expect(onScrollEnd).not.toHaveBeenCalled();
   });
+
+  test('preserves pending debounced scroll end when scrollOffset changes', () => {
+    act(() => {
+      latestProps?.onScrollBeginDrag?.({nativeEvent: {}} as any);
+      latestProps?.onMomentumScrollEnd?.({nativeEvent: {}} as any);
+    });
+
+    flushTimers(50);
+
+    const nextScrollOffset = new Animated.Value(0);
+    act(() => {
+      root.update(
+        <WrappedScrollComponent
+          scrollOffset={nextScrollOffset}
+          onScrollStart={onScrollStart}
+          onScrollEnd={onScrollEnd}
+        />,
+      );
+    });
+
+    flushTimers(50);
+    expect(onScrollEnd).toHaveBeenCalledTimes(1);
+  });
 });
