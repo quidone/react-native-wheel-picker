@@ -178,6 +178,10 @@ const withScrollStartEndEvent = <PropsT extends ComponentProps>(
       };
     }, [maybeCallOnImplicitScrollStart, onScrollEnd, scrollOffset]);
 
+    useEffect(() => {
+      return () => onScrollEnd.clear();
+    }, [onScrollEnd]);
+
     return (
       <Component
         {...(rest as any)}

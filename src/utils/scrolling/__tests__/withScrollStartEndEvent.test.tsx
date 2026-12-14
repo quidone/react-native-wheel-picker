@@ -95,4 +95,57 @@ describe('withScrollStartEndEvent', () => {
     flushTimers(1);
     expect(onScrollEnd).toHaveBeenCalledTimes(1);
   });
+
+  test('cancels pending debounced scroll end on unmount after native scroll end', () => {
+    act(() => {
+      latestProps?.onScrollBeginDrag?.({nativeEvent: {}} as any);
+      latestProps?.onMomentumScrollEnd?.({nativeEvent: {}} as any);
+    });
+
+    flushTimers(50);
+    act(() => {
+      root.unmount();
+    });
+
+    flushTimers(200);
+    expect(onScrollEnd).not.toHaveBeenCalled();
+  });
+
+  test('cancels pending debounced scroll end on unmount after implicit offset update', () => {
+    act(() => {
+      scrollOffset.setValue(10);
+    });
+
+    expect(onScrollStart).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      root.unmount();
+    });
+
+    flushTimers(200);
+    expect(onScrollEnd).not.toHaveBeenCalled();
+  });
+
+  test('preserves pending debounced scroll end when scrollOffset changes', () => {
+    act(() => {
+      latestProps?.onScrollBeginDrag?.({nativeEvent: {}} as any);
+      latestProps?.onMomentumScrollEnd?.({nativeEvent: {}} as any);
+    });
+
+    flushTimers(50);
+
+    const nextScrollOffset = new Animated.Value(0);
+    act(() => {
+      root.update(
+        <WrappedScrollComponent
+          scrollOffset={nextScrollOffset}
+          onScrollStart={onScrollStart}
+          onScrollEnd={onScrollEnd}
+        />,
+      );
+    });
+
+    flushTimers(50);
+    expect(onScrollEnd).toHaveBeenCalledTimes(1);
+  });
 });
