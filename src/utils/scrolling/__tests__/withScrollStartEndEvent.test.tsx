@@ -97,6 +97,40 @@ describe('withScrollStartEndEvent', () => {
   });
 
   test.each([
+    ['a drag', ['onScrollBeginDrag', 'onScrollEndDrag']],
+    [
+      'momentum',
+      [
+        'onScrollBeginDrag',
+        'onScrollEndDrag',
+        'onMomentumScrollBegin',
+        'onMomentumScrollEnd',
+      ],
+    ],
+  ])(
+    'fires scroll end when the offset still changes after the end of %s',
+    (_, nativeEvents) => {
+      act(() => {
+        nativeEvents.forEach((name) => {
+          latestProps?.[name]?.({nativeEvent: {}} as any);
+        });
+      });
+
+      flushTimers(50);
+      act(() => {
+        scrollOffset.setValue(20);
+      });
+
+      flushTimers(99);
+      expect(onScrollEnd).not.toHaveBeenCalled();
+
+      flushTimers(1);
+      expect(onScrollStart).toHaveBeenCalledTimes(1);
+      expect(onScrollEnd).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  test.each([
     ['onScrollBeginDrag', 'onScrollEndDrag'],
     ['onMomentumScrollBegin', 'onMomentumScrollEnd'],
   ])(
