@@ -87,11 +87,23 @@ const withScrollStartEndEvent = <PropsT extends ComponentProps>(
      * scroll eventually ends even when Android never gives us a native end
      * callback.
      *
+     * A session also becomes implicit once a native end event has arrived. If a
+     * layout change then shifts the wheel before the debounced end fires (for
+     * example, `data` gets shorter), Android updates the offset without sending
+     * another native end event, so there is nothing left to wait for.
+     * A new native start event makes the session native again.
+     *
+     * An end event received during a drag does not make the session implicit.
+     * If the user catches a programmatic scroll, Android can send its
+     * `onMomentumScrollEnd` after the new `onScrollBeginDrag`, and the offset
+     * updates that follow belong to the drag.
+     *
      * Related library issues:
      * https://github.com/quidone/react-native-wheel-picker/issues/56
      * https://github.com/quidone/react-native-wheel-picker/issues/71
      */
     const isImplicitScrollRef = useRef(false);
+    const isDraggingRef = useRef(false);
     const deactivateOnScrollStart = useStableCallback(() => {
       isOnScrollStartCalledRef.current = false;
       isImplicitScrollRef.current = false;
@@ -130,17 +142,27 @@ const withScrollStartEndEvent = <PropsT extends ComponentProps>(
       [onScrollEndStable],
     );
 
+    const onNativeScrollEnd = useStableCallback(() => {
+      if (!isDraggingRef.current) {
+        isImplicitScrollRef.current = true;
+      }
+      onScrollEnd();
+    });
+
     const onScrollBeginDrag = useStableCallback(
       (args: NativeSyntheticEvent<NativeScrollEvent>) => {
+        isDraggingRef.current = true;
         maybeCallOnNativeScrollStart();
+        onScrollEnd.clear();
         onScrollBeginDragProp?.(args);
       },
     );
 
     const onScrollEndDrag = useStableCallback(
       (args: NativeSyntheticEvent<NativeScrollEvent>) => {
+        isDraggingRef.current = false;
         onScrollEndDragProp?.(args);
-        onScrollEnd();
+        onNativeScrollEnd();
       },
     );
 
@@ -155,7 +177,7 @@ const withScrollStartEndEvent = <PropsT extends ComponentProps>(
     const onMomentumScrollEnd = useStableCallback(
       (args: NativeSyntheticEvent<NativeScrollEvent>) => {
         onMomentumScrollEndProp?.(args);
-        onScrollEnd();
+        onNativeScrollEnd();
       },
     );
 
