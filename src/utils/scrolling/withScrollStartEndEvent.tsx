@@ -93,11 +93,17 @@ const withScrollStartEndEvent = <PropsT extends ComponentProps>(
      * another native end event, so there is nothing left to wait for.
      * A new native start event makes the session native again.
      *
+     * An end event received during a drag does not make the session implicit.
+     * If the user catches a programmatic scroll, Android can send its
+     * `onMomentumScrollEnd` after the new `onScrollBeginDrag`, and the offset
+     * updates that follow belong to the drag.
+     *
      * Related library issues:
      * https://github.com/quidone/react-native-wheel-picker/issues/56
      * https://github.com/quidone/react-native-wheel-picker/issues/71
      */
     const isImplicitScrollRef = useRef(false);
+    const isDraggingRef = useRef(false);
     const deactivateOnScrollStart = useStableCallback(() => {
       isOnScrollStartCalledRef.current = false;
       isImplicitScrollRef.current = false;
@@ -137,12 +143,15 @@ const withScrollStartEndEvent = <PropsT extends ComponentProps>(
     );
 
     const onNativeScrollEnd = useStableCallback(() => {
-      isImplicitScrollRef.current = true;
+      if (!isDraggingRef.current) {
+        isImplicitScrollRef.current = true;
+      }
       onScrollEnd();
     });
 
     const onScrollBeginDrag = useStableCallback(
       (args: NativeSyntheticEvent<NativeScrollEvent>) => {
+        isDraggingRef.current = true;
         maybeCallOnNativeScrollStart();
         onScrollEnd.clear();
         onScrollBeginDragProp?.(args);
@@ -151,6 +160,7 @@ const withScrollStartEndEvent = <PropsT extends ComponentProps>(
 
     const onScrollEndDrag = useStableCallback(
       (args: NativeSyntheticEvent<NativeScrollEvent>) => {
+        isDraggingRef.current = false;
         onScrollEndDragProp?.(args);
         onNativeScrollEnd();
       },

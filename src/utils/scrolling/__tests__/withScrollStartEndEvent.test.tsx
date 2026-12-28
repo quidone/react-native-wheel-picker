@@ -166,6 +166,62 @@ describe('withScrollStartEndEvent', () => {
     },
   );
 
+  test('does not end a drag when the momentum it interrupted ends late', () => {
+    act(() => {
+      latestProps?.onMomentumScrollBegin?.({nativeEvent: {}} as any);
+      latestProps?.onScrollBeginDrag?.({nativeEvent: {}} as any);
+      latestProps?.onMomentumScrollEnd?.({nativeEvent: {}} as any);
+      scrollOffset.setValue(10);
+    });
+
+    flushTimers(200);
+    expect(onScrollEnd).not.toHaveBeenCalled();
+
+    act(() => {
+      latestProps?.onScrollEndDrag?.({nativeEvent: {}} as any);
+    });
+
+    flushTimers(100);
+    expect(onScrollStart).toHaveBeenCalledTimes(1);
+    expect(onScrollEnd).toHaveBeenCalledTimes(1);
+  });
+
+  test('does not end a drag when a programmatic scroll runs during it', () => {
+    act(() => {
+      latestProps?.onScrollBeginDrag?.({nativeEvent: {}} as any);
+      latestProps?.onMomentumScrollEnd?.({nativeEvent: {}} as any);
+    });
+    flushTimers(100);
+    onScrollEnd.mockClear();
+
+    act(() => {
+      latestProps?.onMomentumScrollBegin?.({nativeEvent: {}} as any);
+      latestProps?.onMomentumScrollEnd?.({nativeEvent: {}} as any);
+      scrollOffset.setValue(10);
+    });
+
+    flushTimers(200);
+    expect(onScrollEnd).not.toHaveBeenCalled();
+  });
+
+  test('fires scroll end for the next scroll after a drag without onScrollEndDrag', () => {
+    act(() => {
+      latestProps?.onScrollBeginDrag?.({nativeEvent: {}} as any);
+      latestProps?.onMomentumScrollEnd?.({nativeEvent: {}} as any);
+    });
+    flushTimers(100);
+    expect(onScrollEnd).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      scrollOffset.setValue(10);
+      latestProps?.onMomentumScrollEnd?.({nativeEvent: {}} as any);
+      scrollOffset.setValue(20);
+    });
+    flushTimers(100);
+    expect(onScrollStart).toHaveBeenCalledTimes(2);
+    expect(onScrollEnd).toHaveBeenCalledTimes(2);
+  });
+
   test('cancels pending debounced scroll end on unmount after native scroll end', () => {
     act(() => {
       latestProps?.onScrollBeginDrag?.({nativeEvent: {}} as any);
