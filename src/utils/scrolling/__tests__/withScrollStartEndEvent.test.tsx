@@ -96,6 +96,42 @@ describe('withScrollStartEndEvent', () => {
     expect(onScrollEnd).toHaveBeenCalledTimes(1);
   });
 
+  test.each([
+    ['onScrollBeginDrag', 'onScrollEndDrag'],
+    ['onMomentumScrollBegin', 'onMomentumScrollEnd'],
+  ])(
+    'waits for the next native scroll end when %s follows a native scroll end',
+    (nativeStartEvent, nativeEndEvent) => {
+      act(() => {
+        latestProps?.onScrollBeginDrag?.({nativeEvent: {}} as any);
+        latestProps?.onScrollEndDrag?.({nativeEvent: {}} as any);
+      });
+
+      flushTimers(50);
+      act(() => {
+        latestProps?.[nativeStartEvent]?.({nativeEvent: {}} as any);
+      });
+
+      flushTimers(200);
+      expect(onScrollEnd).not.toHaveBeenCalled();
+
+      act(() => {
+        scrollOffset.setValue(10);
+      });
+
+      flushTimers(200);
+      expect(onScrollEnd).not.toHaveBeenCalled();
+
+      act(() => {
+        latestProps?.[nativeEndEvent]?.({nativeEvent: {}} as any);
+      });
+
+      flushTimers(100);
+      expect(onScrollStart).toHaveBeenCalledTimes(1);
+      expect(onScrollEnd).toHaveBeenCalledTimes(1);
+    },
+  );
+
   test('cancels pending debounced scroll end on unmount after native scroll end', () => {
     act(() => {
       latestProps?.onScrollBeginDrag?.({nativeEvent: {}} as any);

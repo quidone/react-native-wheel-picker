@@ -133,6 +133,7 @@ const withScrollStartEndEvent = <PropsT extends ComponentProps>(
     const onScrollBeginDrag = useStableCallback(
       (args: NativeSyntheticEvent<NativeScrollEvent>) => {
         maybeCallOnNativeScrollStart();
+        onScrollEnd.clear();
         onScrollBeginDragProp?.(args);
       },
     );
